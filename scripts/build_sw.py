@@ -27,7 +27,11 @@ asset_files = sorted(
 )
 
 all_assets = CORE_ASSETS + asset_files
-version = datetime.date.today().isoformat()
+# Minute-resolution, not date-only: this script often reruns same-day
+# during active development, and a date-only version wouldn't change
+# between those runs - leaving already-installed clients stuck serving
+# stale cached index.html/game.js/style.css instead of picking up edits.
+version = datetime.datetime.now().strftime("%Y-%m-%d-%H%M")
 
 lines = ",\n".join(f'  "{f}"' for f in all_assets)
 

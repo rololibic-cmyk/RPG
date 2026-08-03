@@ -425,12 +425,6 @@ import { applyXpGain, buildMonsterProfile, getBiomeInfo, rollMonsterDrop, EQUIP_
   const attackBtn = document.getElementById('attack-btn');
   const fleeBtn = document.getElementById('flee-btn');
 
-  const dpad = document.getElementById('dpad');
-  const dpadUpBtn = document.getElementById('dpad-up');
-  const dpadDownBtn = document.getElementById('dpad-down');
-  const dpadLeftBtn = document.getElementById('dpad-left');
-  const dpadRightBtn = document.getElementById('dpad-right');
-
   const popupEl = document.getElementById('popup');
 
   const startOverlay = document.getElementById('start-overlay');
@@ -474,25 +468,24 @@ import { applyXpGain, buildMonsterProfile, getBiomeInfo, rollMonsterDrop, EQUIP_
 
   // Bonus portal - a standalone rare map object independent of level/biome
   // (unlike everything else in this file, it isn't reinterpreted per the
-  // current visual biome). Rolled inside the non-wall branch below, so its
-  // real odds are WALL_CHANCE-complement * PORTAL_CHANCE = 0.7 * PORTAL_CHANCE
-  // of any newly *generated* tile. Never blocking, so walking onto one is
-  // always possible - the move handler checks tile.kind === 'portal' and
-  // fires the encounter directly (no ENCOUNTER_CHANCE roll needed - the
+  // current visual biome). Rolled inside the non-wall branch below, among
+  // tiles that are actually walkable, so PORTAL_CHANCE *is* directly "odds
+  // a given explored tile turns out to be a portal" - no WALL_CHANCE
+  // multiplier needed for that read of it. Never blocking, so walking onto
+  // one is always possible - the move handler checks tile.kind === 'portal'
+  // and fires the encounter directly (no ENCOUNTER_CHANCE roll needed - the
   // rarity is already baked into how few tiles ever generate as one).
   //
-  // Tuned by simulation, not just the raw per-generated-tile odds: render()
-  // calls getTile() for the player's whole FOG_COLS x FOG_ROWS (15x15)
-  // viewport every frame, not just the tile stepped on, so a portal can
-  // become visible (and worth detouring for, since it's a glowing map
-  // object rather than a hidden trigger) well before the player ever walks
-  // onto it. A directional random-walk simulation tracking "steps taken
-  // before a portal first enters the visible viewport" (the realistic
-  // proxy for how often a run-trivializing detour becomes available) put
-  // the old PORTAL_CHANCE=0.02 at ~1 every 27 steps - meaningfully under
-  // the requested 40-60 floor. 0.014 landed the same simulation at ~1
-  // every 55 steps, comfortably inside that range.
-  const PORTAL_CHANCE = 0.014;
+  // Tuned by simulation against "tiles explored per portal", not just the
+  // raw odds: a directional random walk (matching winPortalCombat's real
+  // behavior of collapsing a used portal to floor, so it can't retrigger)
+  // measured distinct tiles visited between portals actually stepped onto.
+  // 0.014 (the prior tuning pass, aimed at a different metric - steps until
+  // a portal first enters the 15x15 viewport) came out to ~1 portal every
+  // 69 explored tiles by this measure, well under the requested 100-200.
+  // 0.0075 landed the same simulation at ~1 every 140 explored tiles,
+  // comfortably centered in that range.
+  const PORTAL_CHANCE = 0.0075;
 
   function makePortalTile() {
     return { blocking: false, kind: 'portal' };
@@ -678,7 +671,6 @@ import { applyXpGain, buildMonsterProfile, getBiomeInfo, rollMonsterDrop, EQUIP_
     bestDepthText.textContent = `BEST ${bestDepth}`;
     biomeText.textContent = `BIOME ${getBiomeDef().label.toUpperCase()}`;
     stoneText.classList.toggle('hidden', !player.hasResurrectionStone);
-    dpad.classList.toggle('hidden', mode !== 'explore');
     if (equipPanelOpen) renderEquipPanel();
   }
 
@@ -2332,46 +2324,55 @@ import { applyXpGain, buildMonsterProfile, getBiomeInfo, rollMonsterDrop, EQUIP_
     tryMove(move[0], move[1]);
   });
 
-  // D-pad buttons only render while mode === 'explore' (see updateStatsUI),
-  // and are covered by the equip/start/gameover overlays otherwise, so
-  // tryMove's own mode check is all the guarding they need. Movement
-  // repeats on hold (like OS key-repeat does for the keyboard) rather than
-  // requiring a tap per tile, since tap-only would make maze traversal
-  // tedious on a touchscreen.
-  const DPAD_REPEAT_DELAY = 350;
-  const DPAD_REPEAT_INTERVAL = 140;
+  // Swipe-to-move on touch devices - tryMove's own mode check is all the
+  // guarding this needs (a swipe during combat/menus just no-ops), same as
+  // the D-pad it replaced. Only single-touch drags count, and a swipe must
+  // clear a minimum distance (so taps don't register as moves) within a
+  // maximum duration (so a slow drag or forgotten finger doesn't fire a
+  // move on release).
+  const SWIPE_MIN_DISTANCE = 30;
+  const SWIPE_MAX_DURATION = 800;
+  let swipeStartX = 0;
+  let swipeStartY = 0;
+  let swipeStartTime = 0;
+  let swipeActive = false;
 
-  function bindDpadButton(btn, dx, dy) {
-    let repeatTimer = null;
-    let repeatInterval = null;
-
-    function stop() {
-      clearTimeout(repeatTimer);
-      clearInterval(repeatInterval);
-      repeatTimer = null;
-      repeatInterval = null;
+  canvas.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) {
+      swipeActive = false;
+      return;
     }
+    const t = e.touches[0];
+    swipeStartX = t.clientX;
+    swipeStartY = t.clientY;
+    swipeStartTime = Date.now();
+    swipeActive = true;
+  }, { passive: true });
 
-    btn.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      btn.setPointerCapture(e.pointerId);
-      tryMove(dx, dy);
-      stop();
-      repeatTimer = setTimeout(() => {
-        repeatInterval = setInterval(() => tryMove(dx, dy), DPAD_REPEAT_INTERVAL);
-      }, DPAD_REPEAT_DELAY);
-    });
+  canvas.addEventListener('touchend', (e) => {
+    if (!swipeActive || e.changedTouches.length !== 1) return;
+    swipeActive = false;
 
-    btn.addEventListener('pointerup', stop);
-    btn.addEventListener('pointercancel', stop);
-    btn.addEventListener('pointerleave', stop);
-    btn.addEventListener('contextmenu', (e) => e.preventDefault());
-  }
+    if (Date.now() - swipeStartTime > SWIPE_MAX_DURATION) return;
 
-  bindDpadButton(dpadUpBtn, 0, -1);
-  bindDpadButton(dpadDownBtn, 0, 1);
-  bindDpadButton(dpadLeftBtn, -1, 0);
-  bindDpadButton(dpadRightBtn, 1, 0);
+    const t = e.changedTouches[0];
+    const dx = t.clientX - swipeStartX;
+    const dy = t.clientY - swipeStartY;
+    const absDx = Math.abs(dx);
+    const absDy = Math.abs(dy);
+
+    if (Math.max(absDx, absDy) < SWIPE_MIN_DISTANCE) return;
+
+    if (absDx > absDy) {
+      tryMove(dx > 0 ? 1 : -1, 0);
+    } else {
+      tryMove(0, dy > 0 ? 1 : -1);
+    }
+  }, { passive: true });
+
+  canvas.addEventListener('touchcancel', () => {
+    swipeActive = false;
+  }, { passive: true });
 
   attackBtn.addEventListener('click', attack);
   fleeBtn.addEventListener('click', flee);
