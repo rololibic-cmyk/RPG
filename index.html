@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Pixel Maze</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#10261a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pixel Maze">
+<link rel="apple-touch-icon" href="public/icons/apple-touch-icon.png">
+<link rel="icon" href="public/icons/icon-192.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="game-wrap">
+    <h1>PIXEL MAZE</h1>
+
+    <div id="stats-bar">
+      <div id="hp-bar-outer"><div id="hp-bar-fill"></div></div>
+      <div id="hp-text">HP 20/20</div>
+      <div id="stats-row">
+        <span id="lvl-text">LV 1</span>
+        <span id="dmg-text">DMG 3</span>
+        <span id="xp-text">XP 0/10</span>
+        <span id="depth-text">DEPTH 0</span>
+        <span id="best-depth-text">BEST 0</span>
+        <span id="biome-text">BIOME Garden</span>
+        <span id="stone-text" class="hidden">STONE OF RESURRECTION</span>
+      </div>
+      <button id="equip-btn" type="button">EQUIP</button>
+    </div>
+
+    <div id="canvas-container">
+      <canvas id="gameCanvas" width="480" height="480"></canvas>
+
+      <div id="combat-buttons" class="hidden">
+        <button id="attack-btn" type="button">ATTACK</button>
+        <button id="flee-btn" type="button">FLEE</button>
+      </div>
+
+      <div id="dpad" class="hidden">
+        <button id="dpad-up" type="button" class="dpad-btn dpad-up" aria-label="Move up">&#9650;</button>
+        <button id="dpad-left" type="button" class="dpad-btn dpad-left" aria-label="Move left">&#9664;</button>
+        <button id="dpad-right" type="button" class="dpad-btn dpad-right" aria-label="Move right">&#9654;</button>
+        <button id="dpad-down" type="button" class="dpad-btn dpad-down" aria-label="Move down">&#9660;</button>
+      </div>
+
+      <div id="popup" class="hidden"></div>
+
+      <div id="start-overlay">
+        <div id="start-title">START YOUR RUN</div>
+        <div id="start-copy">Move through the maze, survive encounters, and grow stronger.</div>
+        <button id="start-btn" type="button">START GAME</button>
+        <button id="mute-btn" type="button">SFX: ON</button>
+      </div>
+
+      <div id="gameover-overlay" class="hidden">
+        <div id="gameover-title">GAME OVER</div>
+        <div id="gameover-depth"></div>
+        <button id="restart-btn" type="button">RESTART</button>
+      </div>
+
+      <div id="revive-overlay" class="hidden">
+        <div id="revive-title">USE THE RESURRECTION STONE?</div>
+        <div id="revive-copy">Consume it to fully heal and continue on.</div>
+        <div id="revive-buttons">
+          <button id="revive-yes-btn" type="button">YES</button>
+          <button id="revive-no-btn" type="button">NO</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="equip-overlay" class="hidden">
+      <div id="equip-panel">
+        <div id="equip-title">EQUIPMENT</div>
+
+        <div class="equip-slot" data-slot="sword">
+          <div class="icon-frame"><img src="public/assets/equip/sword.png" alt="Sword"></div>
+          <div class="equip-slot-info">
+            <div class="equip-slot-name">SWORD</div>
+            <div class="equip-slot-stat">Empty</div>
+          </div>
+        </div>
+
+        <div class="equip-slot" data-slot="shield">
+          <div class="icon-frame"><img src="public/assets/equip/shield.png" alt="Shield"></div>
+          <div class="equip-slot-info">
+            <div class="equip-slot-name">SHIELD</div>
+            <div class="equip-slot-stat">Empty</div>
+          </div>
+        </div>
+
+        <div class="equip-slot" data-slot="armor">
+          <div class="icon-frame"><img src="public/assets/equip/armor.png" alt="Armor"></div>
+          <div class="equip-slot-info">
+            <div class="equip-slot-name">ARMOR</div>
+            <div class="equip-slot-stat">Empty</div>
+          </div>
+        </div>
+
+        <button id="equip-close-btn" type="button">CLOSE</button>
+      </div>
+    </div>
+
+    <p id="hint">ARROW KEYS / WASD TO MOVE</p>
+  </div>
+  <script type="module" src="game.js?v=2"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch((err) => {
+          console.error('Service worker registration failed:', err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,449 @@
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: linear-gradient(180deg, #07110a 0%, #020604 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Press Start 2P', monospace;
+}
+
+#game-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+h1 {
+  color: #d7f59d;
+  font-size: 20px;
+  letter-spacing: 2px;
+  margin: 0;
+  text-shadow: 2px 2px 0 #16331a;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ---------- stats bar ---------- */
+
+#stats-bar {
+  width: 480px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+#hp-bar-outer {
+  width: 260px;
+  height: 16px;
+  background: #10261a;
+  border: 3px solid #4b7a3b;
+  box-sizing: border-box;
+  padding: 2px;
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,0.05);
+}
+
+#hp-bar-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #7ed957 0%, #a8ef6b 100%);
+  transition: width 0.15s linear;
+}
+
+#hp-text {
+  color: #dcefc7;
+  font-size: 10px;
+}
+
+#stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 14px;
+  color: #a8d673;
+  font-size: 9px;
+}
+
+#stone-text {
+  color: #d9b3ff;
+}
+
+#equip-btn {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  color: #eaf7c7;
+  background: linear-gradient(180deg, #16331a 0%, #10261a 100%);
+  border: 3px solid #6ca24d;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+#equip-btn:hover {
+  background: linear-gradient(180deg, #1f4930 0%, #16331a 100%);
+}
+
+/* ---------- canvas + overlays ---------- */
+
+#canvas-container {
+  position: relative;
+  width: 480px;
+  height: 480px;
+}
+
+#gameCanvas {
+  background: #000000;
+  border: 4px solid #4b7a3b;
+  box-shadow: 0 0 0 3px rgba(255,255,255,0.06), 0 10px 30px rgba(0,0,0,0.35);
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  width: 480px;
+  height: 480px;
+  display: block;
+}
+
+#start-overlay,
+#gameover-overlay,
+#revive-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  text-align: center;
+  padding: 24px;
+  box-sizing: border-box;
+  z-index: 2;
+}
+
+#revive-overlay {
+  background: rgba(20, 8, 28, 0.96);
+  border: 4px solid #a75bef;
+  color: #f2e2ff;
+}
+
+#revive-title {
+  color: #e2c1ff;
+  font-size: 15px;
+  text-shadow: 2px 2px 0 #2a1240;
+}
+
+#revive-copy {
+  color: #c98bff;
+  font-size: 10px;
+  line-height: 1.6;
+  max-width: 320px;
+}
+
+#revive-buttons {
+  display: flex;
+  gap: 16px;
+}
+
+#revive-yes-btn,
+#revive-no-btn {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+
+#revive-yes-btn {
+  color: #2a1240;
+  background: #c98bff;
+  border: 3px solid #7a3fc2;
+}
+
+#revive-yes-btn:hover {
+  background: #b873f2;
+}
+
+#revive-no-btn {
+  color: #f2e2ff;
+  background: linear-gradient(180deg, #2a1240 0%, #190a29 100%);
+  border: 3px solid #7a3fc2;
+}
+
+#revive-no-btn:hover {
+  background: linear-gradient(180deg, #37175a 0%, #240f3a 100%);
+}
+
+#start-overlay {
+  background: rgba(5, 12, 8, 0.96);
+  border: 4px solid #4b7a3b;
+  color: #eaf7c7;
+}
+
+#start-title,
+#gameover-title {
+  color: #d7f59d;
+  font-size: 18px;
+  text-shadow: 2px 2px 0 #16331a;
+}
+
+#start-copy,
+#gameover-depth {
+  color: #a8d673;
+  font-size: 10px;
+  line-height: 1.6;
+  max-width: 320px;
+}
+
+#start-btn,
+#restart-btn,
+#mute-btn {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+
+#start-btn,
+#restart-btn {
+  color: #0f380f;
+  background: #9bbc0f;
+  border: 3px solid #306230;
+}
+
+#start-btn:hover,
+#restart-btn:hover {
+  background: #8bac0f;
+}
+
+#mute-btn {
+  color: #eaf7c7;
+  background: linear-gradient(180deg, #16331a 0%, #10261a 100%);
+  border: 3px solid #6ca24d;
+}
+
+#combat-buttons {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  z-index: 1;
+}
+
+/* Dark slate (not the exploration-screen forest green) so these read as
+   part of the combat screen's own silver/light-gray arena theme, rather
+   than a leftover green control floating over a now much lighter canvas. */
+#combat-buttons button {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 11px;
+  color: #f2f4f6;
+  background: linear-gradient(180deg, #2c333b 0%, #1c2024 100%);
+  border: 3px solid #8a92a0;
+  padding: 10px 14px;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+}
+
+#combat-buttons button:hover {
+  background: linear-gradient(180deg, #3a424c 0%, #262b31 100%);
+}
+
+#combat-buttons button:active {
+  background: #c7cdd4;
+  color: #1c2024;
+}
+
+/* ---------- virtual D-pad (touch movement) ---------- */
+/* Forest green to match the exploration screen (see the combat-buttons
+   comment above for why combat uses a different, slate palette instead). */
+
+#dpad {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 42px);
+  grid-template-rows: repeat(3, 42px);
+  gap: 4px;
+  opacity: 0.85;
+}
+
+.dpad-btn {
+  font-size: 14px;
+  color: #eaf7c7;
+  background: linear-gradient(180deg, #16331a 0%, #10261a 100%);
+  border: 2px solid #6ca24d;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.dpad-btn:hover {
+  background: linear-gradient(180deg, #1f4930 0%, #16331a 100%);
+}
+
+.dpad-btn:active {
+  background: #6ca24d;
+  color: #16331a;
+}
+
+.dpad-up { grid-column: 2; grid-row: 1; }
+.dpad-left { grid-column: 1; grid-row: 2; }
+.dpad-right { grid-column: 3; grid-row: 2; }
+.dpad-down { grid-column: 2; grid-row: 3; }
+
+#popup {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(180deg, #16331a 0%, #10261a 100%);
+  border: 4px solid #6ca24d;
+  color: #eaf7c7;
+  font-size: 11px;
+  padding: 18px 22px;
+  text-align: center;
+  white-space: normal;
+  max-width: 340px;
+  line-height: 1.6;
+  box-shadow: 0 10px 24px rgba(0,0,0,0.35);
+}
+
+#popup.popup-with-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Item icon source art sits on an opaque white matte. The frame's light
+   background plus mix-blend-mode:multiply on the <img> lets that matte
+   melt into the frame instead of showing as a hard white square, while
+   leaving the art's own colors close to untouched (the frame color is
+   near-white, so multiplying by it barely darkens anything). */
+.icon-frame {
+  width: 40px;
+  height: 40px;
+  background: #dcefc7;
+  border: 2px solid #6ca24d;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.icon-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+#popup:not(.hidden) {
+  animation: popupIn 0.18s ease-out;
+}
+
+@keyframes popupIn {
+  from {
+    transform: translate(-50%, -50%) scale(0.7);
+    opacity: 0;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+}
+
+#gameover-overlay {
+  background: rgba(15, 56, 15, 0.96);
+  gap: 18px;
+}
+
+#hint {
+  color: #306230;
+  font-size: 10px;
+  letter-spacing: 1px;
+  margin: 0;
+  text-align: center;
+}
+
+/* ---------- equipment panel ---------- */
+
+#equip-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 8, 5, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+#equip-panel {
+  background: rgba(15, 56, 15, 0.96);
+  border: 4px solid #4b7a3b;
+  color: #eaf7c7;
+  padding: 22px 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  min-width: 280px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+}
+
+#equip-title {
+  color: #d7f59d;
+  font-size: 14px;
+  text-align: center;
+  text-shadow: 2px 2px 0 #16331a;
+}
+
+.equip-slot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.equip-slot-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.equip-slot-name {
+  color: #a8d673;
+  font-size: 10px;
+}
+
+.equip-slot-stat {
+  color: #dcefc7;
+  font-size: 9px;
+}
+
+#equip-close-btn {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  color: #0f380f;
+  background: #9bbc0f;
+  border: 3px solid #306230;
+  padding: 10px 14px;
+  cursor: pointer;
+  margin-top: 4px;
+}
+
+#equip-close-btn:hover {
+  background: #8bac0f;
+}
